@@ -49,6 +49,9 @@ async def mssql_registry(
     **_kwargs: Any,
 ) -> PluginRegistry:
     """Build MSSQL plugin registry; optionally warm ranking models from catalog."""
+    if plugin_cfg is None and catalog is not None:
+        from recql.plugins.factory import plugin_config
+        plugin_cfg = plugin_config(catalog, "mssql")
     cfg = dict(plugin_cfg or {})
     db = handle if isinstance(handle, MssqlDb) else MssqlDb(handle)
     if dims is None:

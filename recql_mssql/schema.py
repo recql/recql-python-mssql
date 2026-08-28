@@ -12,13 +12,14 @@ def pagination_seen_ddl(kv: PaginationKvBinding | None = None) -> str:
     b = kv or PaginationKvBinding()
     return f"""
     IF OBJECT_ID('{b.from_sql}', 'U') IS NULL
-    CREATE TABLE {b.from_sql} (
-        {b.key_column} VARCHAR(512) NOT NULL,
-        {b.item_id_column} VARCHAR(128) NOT NULL,
-        {b.expires_at_column} DATETIME2 NOT NULL,
-        PRIMARY KEY ({b.key_column}, {b.item_id_column})
+    CREATE TABLE [{b.from_sql}] (
+        [{b.key_column}] VARCHAR(512) NOT NULL,
+        [{b.item_id_column}] VARCHAR(128) NOT NULL,
+        [{b.expires_at_column}] DATETIME2 NOT NULL,
+        PRIMARY KEY ([{b.key_column}], [{b.item_id_column}])
     );
     """
+
 
 
 ARTIFACT_REGISTRY_DDL = """
