@@ -1,0 +1,43 @@
+services:
+  mssql:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.mssql
+    container_name: recql-mssql-test
+    ports:
+      - "${MSSQL_PORT:-14333}:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-RecqlTest1234!}"
+      MSSQL_PID: "Developer"
+    volumes:
+      - recql_mssql_test_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${MSSQL_SA_PASSWORD:-RecqlTest1234!}", "-C", "-Q", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  conformance:
+    build:
+      context: .
+      dockerfile: Dockerfile.conformance
+    container_name: recql-mssql-conformance
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      RECQL_MSSQL_DSN: "mssql://sa:${MSSQL_SA_PASSWORD:-RecqlTest1234!}@mssql:1433/recql"
+      RECQL_CORE_MOUNT: /deps/core
+      RECQL_PLAYGROUND_MOUNT: /deps/playground
+      RECQL_PACK_MOUNT: /pack
+    volumes:
+      - ./:/pack
+      - ${RECQL_CORE_PATH:-../recql-python-core}:/deps/core:ro
+      - ${RECQL_PLAYGROUND_PATH:-../recql-playground}:/deps/playground:ro
+    working_dir: /pack
+    profiles: ["conformance"]
+
+volumes:
+  recql_mssql_test_data:

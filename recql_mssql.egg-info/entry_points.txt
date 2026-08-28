@@ -1,0 +1,14 @@
+[recql.backends]
+mssql = recql_mssql:open_registry
+sqlserver = recql_mssql:open_registry
+tsql = recql_mssql:open_registry
+
+[recql.connectors]
+mssql = recql_mssql.connect:open_connection
+sqlserver = recql_mssql.connect:open_connection
+tsql = recql_mssql.connect:open_connection
+
+[recql.dialects]
+mssql = recql_mssql.dialect:register
+sqlserver = recql_mssql.dialect:register
+tsql = recql_mssql.dialect:register

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recql-mssql"
+version = "0.1.0"
+description = "RecQL Microsoft SQL Server 2025 backend plugin (Vector Search + Full-Text Search)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+  "recql>=0.1.0",
+  "pymssql>=2.3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+
+[project.urls]
+Homepage = "https://github.com/recql/recql-python-mssql"
+Repository = "https://github.com/recql/recql-python-mssql"
+
+[project.entry-points."recql.backends"]
+mssql = "recql_mssql:open_registry"
+sqlserver = "recql_mssql:open_registry"
+tsql = "recql_mssql:open_registry"
+
+[project.entry-points."recql.dialects"]
+mssql = "recql_mssql.dialect:register"
+sqlserver = "recql_mssql.dialect:register"
+tsql = "recql_mssql.dialect:register"
+
+[project.entry-points."recql.connectors"]
+mssql = "recql_mssql.connect:open_connection"
+sqlserver = "recql_mssql.connect:open_connection"
+tsql = "recql_mssql.connect:open_connection"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["recql_mssql*"]
+
+[tool.setuptools.package-data]
+recql_mssql = ["queries.yaml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+["tests"]
+pythonpath = ["."]
