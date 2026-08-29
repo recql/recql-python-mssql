@@ -42,10 +42,18 @@ def _db(handle: Any) -> MssqlDb:
 
 
 class MssqlSimilarityRetriever(Retriever):
-    def __init__(self, db: Any, *, dims: int = 8, plugin_cfg: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        db: Any,
+        *,
+        dims: int = 8,
+        plugin_cfg: dict[str, Any] | None = None,
+        bindings: DataBindings | None = None,
+    ) -> None:
         self.db = _db(db)
         self.dims = dims
         self.plugin_cfg = plugin_cfg or {}
+        self.bindings = bindings
 
     def supports_prefilter(self, expr: A.Expr | str | None) -> bool:
         return supports_prefilter("similarity", expr)
@@ -57,7 +65,7 @@ class MssqlSimilarityRetriever(Retriever):
         where = getattr(step, "where", None)
         if where is not None:
             assert_pushdown_or_raise("similarity", where)
-        bindings = _bindings(req)
+        bindings = self.bindings or _bindings(req)
         renderer = QueryRenderer(bindings)
         items = bindings.entity(req.entity_type)
         emb_ref = getattr(step, "embedding_ref", None) or "als"
@@ -145,11 +153,13 @@ class MssqlTextSearchRetriever(Retriever):
         dims: int = 8,
         encoder=None,
         plugin_cfg: dict[str, Any] | None = None,
+        bindings: DataBindings | None = None,
     ) -> None:
         self.db = _db(db)
         self.dims = dims
         self.encoder = encoder
         self.plugin_cfg = plugin_cfg or {}
+        self.bindings = bindings
 
     def supports_prefilter(self, expr: A.Expr | str | None) -> bool:
         return supports_prefilter("text_search", expr)
@@ -161,7 +171,7 @@ class MssqlTextSearchRetriever(Retriever):
         where = getattr(step, "where", None)
         if where is not None:
             assert_pushdown_or_raise("text_search", where)
-        bindings = _bindings(req)
+        bindings = self.bindings or _bindings(req)
         renderer = QueryRenderer(bindings)
         items = bindings.entity(req.entity_type)
         q = _resolve_param(getattr(step, "input_text_query", ""), req.params or {})

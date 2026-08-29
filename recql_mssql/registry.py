@@ -60,7 +60,7 @@ async def mssql_registry(
         encode_backend = str(cfg.get("encode_backend") or "fake")
 
     resolved = bindings or (
-        bindings_from_catalog(catalog)
+        bindings_from_catalog(catalog, backend="mssql")
         if catalog is not None
         else default_fixture_bindings(backend="mssql")
     )
@@ -89,8 +89,8 @@ async def mssql_registry(
         supports_prefilter_fn=supports_prefilter,
         emit_missing_ids=True,
     )
-    sim = MssqlSimilarityRetriever(db, dims=dims, plugin_cfg=cfg)
-    text = MssqlTextSearchRetriever(db, dims=dims, encoder=encoder, plugin_cfg=cfg)
+    sim = MssqlSimilarityRetriever(db, dims=dims, plugin_cfg=cfg, bindings=resolved)
+    text = MssqlTextSearchRetriever(db, dims=dims, encoder=encoder, plugin_cfg=cfg, bindings=resolved)
     model_scorer = MssqlModelScorer(db, catalog=catalog, bindings=resolved)
 
     registry = PluginRegistry(
